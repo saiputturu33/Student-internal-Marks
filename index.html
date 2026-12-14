@@ -1,1 +1,794 @@
 
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Student Internal Marks Portal</title>
+
+<style>
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    font-family: Arial, sans-serif;
+}
+
+body {
+    background: #f1f5f9;
+    color: #1e293b;
+}
+
+.hidden { display: none !important; }
+
+header {
+    background: #172554;
+    color: white;
+    padding: 20px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+}
+
+header h1 { font-size: 21px; }
+
+.container {
+    max-width: 1150px;
+    width: 94%;
+    margin: 25px auto;
+}
+
+.card {
+    background: white;
+    padding: 22px;
+    border-radius: 12px;
+    margin-bottom: 22px;
+    box-shadow: 0 3px 12px #0001;
+}
+
+h2 {
+    color: #172554;
+    margin-bottom: 18px;
+}
+
+input, select {
+    width: 100%;
+    padding: 12px;
+    border: 1px solid #cbd5e1;
+    border-radius: 6px;
+    margin: 7px 0 14px;
+}
+
+label {
+    font-weight: bold;
+    display: block;
+}
+
+button {
+    padding: 11px 17px;
+    border: none;
+    border-radius: 6px;
+    background: #2563eb;
+    color: white;
+    cursor: pointer;
+    margin: 4px;
+}
+
+button:hover { background: #1d4ed8; }
+
+.logout, .delete {
+    background: #dc2626;
+}
+
+.view { background: #0891b2; }
+
+.login-page {
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 20px;
+}
+
+.login-box {
+    background: white;
+    width: 100%;
+    max-width: 390px;
+    padding: 30px;
+    border-radius: 12px;
+    box-shadow: 0 5px 25px #0002;
+}
+
+.login-box h2 { text-align: center; }
+
+.form-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 12px;
+}
+
+.table-wrap { overflow-x: auto; }
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+    min-width: 650px;
+    margin-top: 12px;
+}
+
+th, td {
+    border: 1px solid #ddd;
+    padding: 11px;
+    text-align: center;
+}
+
+th {
+    background: #172554;
+    color: white;
+}
+
+.mark-input {
+    width: 75px;
+    text-align: center;
+    margin: 0;
+}
+
+.total {
+    color: #15803d;
+    margin: 18px 0;
+}
+
+.subject-heading {
+    background: #e0e7ff;
+    padding: 12px;
+    border-radius: 7px;
+    margin: 15px 0;
+}
+
+.modal {
+    position: fixed;
+    inset: 0;
+    background: #0009;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 15px;
+    z-index: 10;
+}
+
+.modal-box {
+    background: white;
+    width: 100%;
+    max-width: 750px;
+    padding: 25px;
+    border-radius: 12px;
+    max-height: 85vh;
+    overflow: auto;
+}
+
+@media(max-width:600px) {
+    .form-grid { grid-template-columns: 1fr; }
+    header { flex-direction: column; }
+    header h1 { font-size: 18px; text-align: center; }
+}
+</style>
+</head>
+
+<body>
+
+<!-- LOGIN PAGE -->
+
+<div id="loginPage" class="login-page">
+
+<div class="login-box">
+
+<h2>Internal Marks Portal</h2>
+
+<label>Username</label>
+<input id="username" placeholder="Enter Username">
+
+<label>Password</label>
+<input id="password" type="password"
+placeholder="Enter Password">
+
+<button onclick="login()" style="width:100%">
+Login
+</button>
+
+<p id="loginMessage"></p>
+
+</div>
+</div>
+
+<!-- DASHBOARD -->
+
+<div id="dashboard" class="hidden">
+
+<header>
+<h1>Student Internal Marks Management</h1>
+<button class="logout" onclick="logout()">Logout</button>
+</header>
+
+<div class="container">
+
+<!-- FACULTY MARK ENTRY -->
+
+<div id="facultyPanel" class="card hidden">
+
+<h2 id="facultyTitle">Faculty Marks Entry</h2>
+
+<div class="form-grid">
+
+<div>
+<label>Branch</label>
+<select id="branch">
+<option value="">Select Branch</option>
+<option>MCA</option>
+<option>MSC</option>
+</select>
+</div>
+
+<div>
+<label>Year</label>
+<select id="year">
+<option value="">Select Year</option>
+<option>1</option>
+<option>2</option>
+</select>
+</div>
+
+<div>
+<label>Semester</label>
+<select id="semester">
+<option value="">Select Semester</option>
+<option>1</option>
+<option>2</option>
+<option>3</option>
+</select>
+</div>
+
+<div>
+<label>Student Name</label>
+<input id="studentName" placeholder="Student Name">
+</div>
+
+<div>
+<label>Roll Number</label>
+<input id="rollNumber" placeholder="Roll Number">
+</div>
+
+</div>
+
+<div class="subject-heading" id="subjectTitle"></div>
+
+<div class="form-grid">
+
+<div>
+<label>Mid / 25</label>
+<input type="number" id="mid" min="0" max="25">
+</div>
+
+<div>
+<label>Seminar / 5</label>
+<input type="number" id="seminar" min="0" max="5">
+</div>
+
+<div>
+<label>Quiz / 5</label>
+<input type="number" id="quiz" min="0" max="5">
+</div>
+
+<div>
+<label>Attendance / 5</label>
+<input type="number" id="attendance" min="0" max="5">
+</div>
+
+</div>
+
+<h3 class="total" id="subjectTotal">Subject Total: 0 / 40</h3>
+
+<button onclick="saveMarks()">Submit Marks</button>
+
+<p id="saveMessage"></p>
+
+</div>
+
+<!-- ADMIN PANEL -->
+
+<div id="adminPanel" class="hidden">
+
+<div class="card">
+
+<h2>Admin Dashboard</h2>
+
+<p>Welcome, Admin!</p>
+
+<h3 id="studentCount" class="total">
+Total Students: 0
+</h3>
+
+<input id="search"
+placeholder="Search by Roll Number"
+oninput="displayRecords()">
+
+<div class="form-grid">
+<select id="filterBranch" onchange="displayRecords()">
+<option value="">All Branches</option>
+<option>MCA</option>
+<option>MSC</option>
+</select>
+
+<select id="filterYear" onchange="displayRecords()">
+<option value="">All Years</option>
+<option>1</option>
+<option>2</option>
+</select>
+</div>
+
+<div class="table-wrap">
+
+<table>
+<thead>
+<tr>
+<th>Name</th>
+<th>Roll Number</th>
+<th>Branch</th>
+<th>Year</th>
+<th>Semester</th>
+<th>Total / 200</th>
+<th>Action</th>
+</tr>
+</thead>
+
+<tbody id="recordsList"></tbody>
+</table>
+
+</div>
+</div>
+
+</div>
+</div>
+</div>
+
+<!-- DETAILS MODAL -->
+
+<div id="detailsModal" class="modal hidden">
+
+<div class="modal-box">
+
+<button onclick="closeModal()" class="delete">
+Close
+</button>
+
+<div id="detailsContent"></div>
+
+</div>
+</div>
+
+<script>
+
+// LOGIN ACCOUNTS
+
+const accounts = {
+    admin: {
+        password: "admin123",
+        role: "admin"
+    },
+
+    js: {
+        password: "jsandcss123",
+        role: "faculty",
+        subject: "JS & CSS"
+    },
+
+    unix: {
+        password: "unix123",
+        role: "faculty",
+        subject: "UNIX"
+    },
+
+    os: {
+        password: "os123",
+        role: "faculty",
+        subject: "OS"
+    },
+
+    se: {
+        password: "software123",
+        role: "faculty",
+        subject: "SOFTWARE ENGINEERING"
+    },
+
+    dbms: {
+        password: "dbms123",
+        role: "faculty",
+        subject: "DBMS"
+    }
+};
+
+const subjects = [
+    "JS & CSS",
+    "UNIX",
+    "OS",
+    "SOFTWARE ENGINEERING",
+    "DBMS"
+];
+
+let currentUser = null;
+
+let students = JSON.parse(
+    localStorage.getItem("studentRecords") || "[]"
+);
+
+// LOGIN
+
+function login() {
+
+    const username = document.getElementById("username")
+        .value.trim().toLowerCase();
+
+    const password = document.getElementById("password").value;
+
+    const account = accounts[username];
+
+    if (!account || account.password !== password) {
+
+        document.getElementById("loginMessage").textContent =
+            "Invalid username or password!";
+
+        return;
+    }
+
+    currentUser = {
+        username,
+        ...account
+    };
+
+    document.getElementById("loginPage").classList.add("hidden");
+    document.getElementById("dashboard").classList.remove("hidden");
+
+    if (account.role === "admin") {
+
+        document.getElementById("adminPanel").classList.remove("hidden");
+        document.getElementById("facultyPanel").classList.add("hidden");
+
+        displayRecords();
+
+    } else {
+
+        document.getElementById("facultyPanel").classList.remove("hidden");
+        document.getElementById("adminPanel").classList.add("hidden");
+
+        document.getElementById("facultyTitle").textContent =
+            account.subject + " Faculty Dashboard";
+
+        document.getElementById("subjectTitle").textContent =
+            "Subject: " + account.subject;
+
+    }
+}
+
+// LOGOUT
+
+function logout() {
+
+    currentUser = null;
+
+    document.getElementById("dashboard").classList.add("hidden");
+    document.getElementById("loginPage").classList.remove("hidden");
+
+    document.getElementById("username").value = "";
+    document.getElementById("password").value = "";
+    document.getElementById("loginMessage").textContent = "";
+}
+
+// CALCULATE MARKS
+
+function calculateSubjectTotal() {
+
+    const mid = Number(document.getElementById("mid").value || 0);
+    const seminar = Number(document.getElementById("seminar").value || 0);
+    const quiz = Number(document.getElementById("quiz").value || 0);
+    const attendance = Number(document.getElementById("attendance").value || 0);
+
+    const total = mid + seminar + quiz + attendance;
+
+    document.getElementById("subjectTotal").textContent =
+        "Subject Total: " + total + " / 40";
+
+    return total;
+}
+
+["mid", "seminar", "quiz", "attendance"].forEach(id => {
+
+    document.getElementById(id).addEventListener(
+        "input",
+        calculateSubjectTotal
+    );
+
+});
+
+// SAVE MARKS
+
+function saveMarks() {
+
+    if (!currentUser || currentUser.role !== "faculty") return;
+
+    const name = document.getElementById("studentName").value.trim();
+    const roll = document.getElementById("rollNumber").value.trim();
+
+    const branch = document.getElementById("branch").value;
+    const year = document.getElementById("year").value;
+    const semester = document.getElementById("semester").value;
+
+    const fields = ["mid", "seminar", "quiz", "attendance"];
+
+    const values = fields.map(id =>
+        document.getElementById(id).value
+    );
+
+    if (!name || !roll || !branch || !year || !semester) {
+        alert("Please enter all student details!");
+        return;
+    }
+
+    if (values.some(v => v.trim() === "")) {
+        alert("Please enter all four marks!");
+        return;
+    }
+
+    const [mid, seminar, quiz, attendance] = values.map(Number);
+
+    if (
+        !Number.isFinite(mid) ||
+        !Number.isFinite(seminar) ||
+        !Number.isFinite(quiz) ||
+        !Number.isFinite(attendance) ||
+        mid < 0 || mid > 25 ||
+        seminar < 0 || seminar > 5 ||
+        quiz < 0 || quiz > 5 ||
+        attendance < 0 || attendance > 5
+    ) {
+        alert("Enter marks within the maximum allowed limits!");
+        return;
+    }
+
+    let student = students.find(s =>
+        s.roll.toLowerCase() === roll.toLowerCase() &&
+        s.branch === branch &&
+        s.year === year &&
+        s.semester === semester
+    );
+
+    if (!student) {
+
+        student = {
+            name,
+            roll,
+            branch,
+            year,
+            semester,
+            marks: {}
+        };
+
+        students.push(student);
+
+    } else {
+
+        student.name = name;
+    }
+
+    const subject = currentUser.subject;
+
+    student.marks[subject] = {
+        mid,
+        seminar,
+        quiz,
+        attendance,
+        total: mid + seminar + quiz + attendance,
+        enteredBy: currentUser.username
+    };
+
+    student.grandTotal = subjects.reduce(
+        (sum, sub) => sum + (student.marks[sub]?.total || 0),
+        0
+    );
+
+    localStorage.setItem(
+        "studentRecords",
+        JSON.stringify(students)
+    );
+
+    document.getElementById("saveMessage").textContent =
+        subject + " marks saved successfully!";
+
+    fields.forEach(id => {
+        document.getElementById(id).value = "";
+    });
+
+    document.getElementById("subjectTotal").textContent =
+        "Subject Total: 0 / 40";
+}
+
+// ADMIN DISPLAY
+
+function displayRecords() {
+
+    if (!currentUser || currentUser.role !== "admin") return;
+
+    const list = document.getElementById("recordsList");
+
+    const search = document.getElementById("search")
+        .value.toLowerCase();
+
+    const branch = document.getElementById("filterBranch").value;
+    const year = document.getElementById("filterYear").value;
+
+    list.innerHTML = "";
+
+    let filtered = students.filter(s =>
+        s.roll.toLowerCase().includes(search) &&
+        (!branch || s.branch === branch) &&
+        (!year || s.year === year)
+    );
+
+    document.getElementById("studentCount").textContent =
+        "Total Students: " + students.length;
+
+    filtered.forEach(student => {
+
+        const index = students.indexOf(student);
+
+        const row = document.createElement("tr");
+
+        [
+            student.name,
+            student.roll,
+            student.branch,
+            student.year,
+            student.semester,
+            student.grandTotal || 0
+        ].forEach(value => {
+
+            const td = document.createElement("td");
+            td.textContent = value;
+            row.appendChild(td);
+
+        });
+
+        const action = document.createElement("td");
+
+        const view = document.createElement("button");
+        view.textContent = "View";
+        view.className = "view";
+        view.onclick = () => viewDetails(index);
+
+        const del = document.createElement("button");
+        del.textContent = "Delete";
+        del.className = "delete";
+        del.onclick = () => deleteStudent(index);
+
+        action.append(view, del);
+        row.appendChild(action);
+
+        list.appendChild(row);
+
+    });
+
+}
+
+// VIEW DETAILS
+
+function viewDetails(index) {
+
+    if (!currentUser || currentUser.role !== "admin") return;
+
+    const s = students[index];
+
+    let html = `
+    <h2>Student Marks Report</h2>
+
+    <p><b>Name:</b> ${escapeHTML(s.name)}</p>
+    <p><b>Roll Number:</b> ${escapeHTML(s.roll)}</p>
+    <p><b>Branch:</b> ${escapeHTML(s.branch)}</p>
+    <p><b>Year:</b> ${escapeHTML(s.year)}</p>
+    <p><b>Semester:</b> ${escapeHTML(s.semester)}</p>
+
+    <div class="table-wrap">
+    <table>
+    <thead>
+    <tr>
+    <th>Subject</th>
+    <th>Mid</th>
+    <th>Seminar</th>
+    <th>Quiz</th>
+    <th>Attendance</th>
+    <th>Total</th>
+    <th>Faculty</th>
+    </tr>
+    </thead>
+    <tbody>
+    `;
+
+    subjects.forEach(subject => {
+
+        const m = s.marks[subject];
+
+        html += `
+        <tr>
+        <td>${subject}</td>
+        <td>${m ? m.mid : "-"}</td>
+        <td>${m ? m.seminar : "-"}</td>
+        <td>${m ? m.quiz : "-"}</td>
+        <td>${m ? m.attendance : "-"}</td>
+        <td>${m ? m.total : "-"}</td>
+        <td>${m ? escapeHTML(m.enteredBy) : "Pending"}</td>
+        </tr>
+        `;
+
+    });
+
+    html += `
+    </tbody>
+    </table>
+    </div>
+
+    <h3 class="total">
+    Grand Total: ${s.grandTotal || 0} / 200
+    </h3>
+    `;
+
+    document.getElementById("detailsContent").innerHTML = html;
+
+    document.getElementById("detailsModal").classList.remove("hidden");
+
+}
+
+// ESCAPE HTML
+
+function escapeHTML(value) {
+
+    return String(value).replace(/[&<>"']/g, c => ({
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        '"': "&quot;",
+        "'": "&#39;"
+    })[c]);
+
+}
+
+// CLOSE MODAL
+
+function closeModal() {
+
+    document.getElementById("detailsModal")
+        .classList.add("hidden");
+
+}
+
+// DELETE STUDENT
+
+function deleteStudent(index) {
+
+    if (!currentUser || currentUser.role !== "admin") return;
+
+    if (confirm("Are you sure you want to delete this student?")) {
+
+        students.splice(index, 1);
+
+        localStorage.setItem(
+            "studentRecords",
+            JSON.stringify(students)
+        );
+
+        displayRecords();
+    }
+
+}
+
+</script>
+
+</body>
+</html>
